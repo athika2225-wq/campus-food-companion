@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { appBaseUrl, isConfigured, parseService } from "@/lib/swiggy/config";
-import { beginLogin, safeReturnTo } from "@/lib/swiggy/oauth";
+import { beginLogin, safeReturnTo, signInAddress } from "@/lib/swiggy/oauth";
 
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/swiggy/[service]/connect">) {
   const params = request.nextUrl.searchParams;
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/swiggy/[
   }
   try {
     const service = parseService((await ctx.params).service);
-    return NextResponse.redirect(await beginLogin(service, returnTo));
+    return NextResponse.redirect(await signInAddress(await beginLogin(service, returnTo)));
   } catch (e) {
     console.error("[swiggy] could not start sign-in:", (e as Error).name);
     return fail("failed");

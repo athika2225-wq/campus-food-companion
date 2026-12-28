@@ -5,7 +5,7 @@ import {
 } from "@modelcontextprotocol/sdk/client/auth.js";
 import { InvalidClientError, InvalidGrantError, InvalidRequestError } from "@modelcontextprotocol/sdk/server/auth/errors.js";
 import type { AuthorizationServerMetadata, OAuthTokens } from "@modelcontextprotocol/sdk/shared/auth.js";
-import { callbackUrl, mcpBaseUrl, type Service } from "./config";
+import { callbackUrl, mcpBaseUrl, swiggyMode, type Service } from "./config";
 import { SwiggyError } from "./errors";
 import { readSession, takeLoginAttempt, writeLoginAttempt, writeSession, type SwiggySession } from "./session";
 
@@ -68,6 +68,18 @@ export async function beginLogin(service: Service, returnTo: string): Promise<UR
   });
   await writeLoginAttempt({ service, state, codeVerifier, clientId: registered.client_id, returnTo });
   return authorizationUrl;
+}
+
+/**
+ * Where to send the browser to sign in. MCP mode: Swiggy's own page, unchanged. Mock mode: this server visits the
+ * mock's sign-in page itself, because on a public website the visitor's browser cannot reach the mock.
+ */
+export async function signInAddress(authorizationUrl: URL): Promise<URL> {
+  if (swiggyMode() !== "mock") return authorizationUrl;
+  const res = await fetch(authorizationUrl, { redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(15_000) });
+  const back = new URL(res.headers.get("location") ?? "", authorizationUrl);
+  if (back.origin + back.pathname !== callbackUrl()) throw new Error("The mock server sent an unexpected sign-in reply");
+  return back;
 }
 
 export type LoginResult = { returnTo: string; error?: "cancelled" | "expired" | "failed" };

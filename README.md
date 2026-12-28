@@ -65,7 +65,7 @@ Demo state is stored in your browser's **localStorage**: cart, orders, menu edit
 | Area | Status | Notes |
 |---|---|---|
 | Swiggy food discovery / menus / cart | **Simulated** | Live Swiggy Food is not integrated yet. The catalogue lives in `src/data/catalog.ts`. |
-| Instamart via **Shop ingredients on Instamart** | **Simulated by default** | A real MCP client talking to a mock Swiggy server on this computer, or read-only to Swiggy staging. Cart and checkout are always a demo. See [Instamart demo](#instamart-demo-mock-and-mcp-modes). |
+| Instamart via **Shop ingredients on Instamart** | **Simulated by default** | A real MCP client talking to a mock Swiggy server running next to the app, or read-only to Swiggy staging. Cart and checkout are always a demo. See [Instamart demo](#instamart-demo-mock-and-mcp-modes). |
 | Demo grocery basket | **Simulated** | Fictional brands with demo pack sizes and prices (`src/data/grocery.ts`). "Checkout" produces an `IM-DEMO-…` reference only. |
 | Order placement, payment, tracking | **Simulated** | Orders are stored in localStorage. Status changes come from a local "kitchen simulator" (toggle on the tracking page) or from partner dashboard actions. |
 | Sign-in / OTP | **Simulated** | No SMS is sent; the OTP is always `1234`. |
@@ -81,6 +81,7 @@ Demo state is stored in your browser's **localStorage**: cart, orders, menu edit
 | Command | Addresses and products | Cart | Checkout |
 |---|---|---|---|
 | `npm run demo` | Simulated | Simulated, on the mock server | Simulated |
+| `npm run start:demo` (public website) | Simulated | Simulated, on the mock server, one per visitor | Simulated |
 | `npm run demo:mcp` | Read from Swiggy **staging** | Demo cart in the browser, not sent to Swiggy | Simulated |
 
 To switch, stop one command (Ctrl+C) and run the other. Both open at `http://localhost:3000`. Plain `npm run dev` is also in mock mode but does not start the mock server.
@@ -93,6 +94,21 @@ To switch, stop one command (Ctrl+C) and run the other. Both open at `http://loc
 - **Allowed tools:** `ALLOWED_TOOLS` in `src/lib/swiggy/mcp.ts`. MCP mode allows only `get_addresses` and `search_products`. Order and payment tools are blocked in both modes.
 - **Show the MCP connection:** once connected, open `/api/swiggy/instamart/tools` to see the tools the server offers and which ones this app may use.
 - **Tests:** `npm test` uses the mock server and never contacts Swiggy.
+
+### Public demo (Render)
+
+`npm run start:demo` runs the production build and the mock server together. It is always in mock mode, whatever the environment says. Only the app is public; the mock listens on `localhost:4010` inside the server.
+
+| Render setting | Value |
+|---|---|
+| Service type | One **Web Service**, language **Node** |
+| Build command | `npm ci && npm run build` |
+| Start command | `npm run start:demo` |
+| Environment variable | `NODE_VERSION` = `26.15.1` |
+
+No secrets are needed. Render sets `PORT` and `RENDER_EXTERNAL_URL` itself; set `APP_BASE_URL` only if you add a custom domain. Keep it to one instance: sign-ins and carts are in memory, so a restart clears them and visitors press **Connect** again.
+
+To try it on your own computer: `npm run build`, then `npm run start:demo`, then open `http://localhost:3000`.
 
 ---
 

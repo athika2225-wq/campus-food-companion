@@ -19,14 +19,15 @@ const STAGING_URL = "https://mcp-staging.swiggy.com";
 const MOCK_URL = "http://localhost:4010";
 
 /**
- * Tokens are sent here. Mock mode accepts only this computer; MCP mode accepts only Swiggy's staging server.
+ * Tokens are sent here. Mock mode accepts only the machine the app runs on (in a production build, only the
+ * demo's own mock address); MCP mode accepts only Swiggy's staging server.
  * Production (mcp.swiggy.com) is refused in both modes, and there is no fallback from one address to another.
  */
 export function mcpBaseUrl(): string {
   const mcp = swiggyMode() === "mcp";
   const url = new URL(process.env.SWIGGY_MCP_BASE_URL || (mcp ? STAGING_URL : MOCK_URL));
   const isLocal = url.protocol === "http:" && url.hostname === "localhost";
-  const allowed = mcp ? url.origin === STAGING_URL || (isLocal && process.env.NODE_ENV === "test") : isLocal && !isProd();
+  const allowed = mcp ? url.origin === STAGING_URL || (isLocal && process.env.NODE_ENV === "test") : isLocal && (!isProd() || url.origin === MOCK_URL);
   if (!allowed) {
     throw new SwiggyError("not_configured", mcp ? `MCP mode only connects to ${STAGING_URL}.` : "Mock mode only connects to the mock server on this computer.");
   }
