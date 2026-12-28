@@ -8,7 +8,7 @@ A campus-first food ecosystem for college students, demonstrated at **IIT Kharag
 - **CookSmart**: a deterministic meal planner. You give it your budget, diet, goal, equipment, time and cooking style; it returns ranked recipes with a cost breakdown, a "make this meal cheaper" optimiser, and an Instamart-style grocery basket.
 - **Supporting tools**: a food partner dashboard, grouped campus pickup batches, and a Swiggy pilot operations dashboard.
 
-> ⚠️ **Prototype — demonstration data only.** This app is not connected to Swiggy or Instamart. Every partner, price, order, grocery product and analytics figure is simulated. No real order is placed and no payment is taken.
+> ⚠️ **Prototype.** A competition prototype. Everything is demonstration data by default. In the optional MCP mode, the **Shop on Instamart** page reads addresses and products from Swiggy's staging server. No real order is placed and no payment is taken in any mode.
 
 ---
 
@@ -64,14 +64,35 @@ Demo state is stored in your browser's **localStorage**: cart, orders, menu edit
 
 | Area | Status | Notes |
 |---|---|---|
-| Swiggy food discovery / menus / cart | **Simulated** | No Swiggy MCP server or API was available in the build environment (the connected MCP tools were unrelated: docs, Notion, Drive, etc.), so there is no live integration. The catalogue lives in `src/data/catalog.ts`. |
-| Instamart products & grocery cart | **Simulated** | Fictional brands with demo pack sizes and prices (`src/data/grocery.ts`). "Checkout" produces an `IM-DEMO-…` reference only. |
+| Swiggy food discovery / menus / cart | **Simulated** | Live Swiggy Food is not integrated yet. The catalogue lives in `src/data/catalog.ts`. |
+| Instamart via **Shop ingredients on Instamart** | **Simulated by default** | A real MCP client talking to a mock Swiggy server on this computer, or read-only to Swiggy staging. Cart and checkout are always a demo. See [Instamart demo](#instamart-demo-mock-and-mcp-modes). |
+| Demo grocery basket | **Simulated** | Fictional brands with demo pack sizes and prices (`src/data/grocery.ts`). "Checkout" produces an `IM-DEMO-…` reference only. |
 | Order placement, payment, tracking | **Simulated** | Orders are stored in localStorage. Status changes come from a local "kitchen simulator" (toggle on the tracking page) or from partner dashboard actions. |
 | Sign-in / OTP | **Simulated** | No SMS is sent; the OTP is always `1234`. |
 | CookSmart recommendations | **Real logic, demo data** | Deterministic filtering and scoring in `src/lib/cooksmart.ts`. No external AI API. |
 | Cost & bill calculations | **Real logic, demo prices** | `computeBill`, `recipeCost` and `groceryBasket` compute from the datasets. |
 | Partner ↔ student sync | **Real (in-browser)** | One shared store: partner actions update student tracking, and menu edits update the catalogue. |
 | Admin KPIs & trends | **Illustrative** | Marked "Illustrative data". Panels marked **LIVE** are computed from the orders in your session. |
+
+---
+
+## Instamart demo (mock and MCP modes)
+
+| Command | Addresses and products | Cart | Checkout |
+|---|---|---|---|
+| `npm run demo` | Simulated | Simulated, on the mock server | Simulated |
+| `npm run demo:mcp` | Read from Swiggy **staging** | Demo cart in the browser, not sent to Swiggy | Simulated |
+
+To switch, stop one command (Ctrl+C) and run the other. Both open at `http://localhost:3000`. Plain `npm run dev` is also in mock mode but does not start the mock server.
+
+**Demo path:** open a recipe → **Shop ingredients** → **Shop ingredients on Instamart** → **Connect** → choose an address → pick products → **Add to demo cart** → **Simulate checkout**.
+
+**Before presenting:** run `npm run demo` with internet on and click through the path once, so pages are compiled and the font is downloaded. If the Instamart page ever fails, use the grocery basket on the recipe's **Shop ingredients** tab; it needs no server.
+
+- **MCP mode needs staging access from Swiggy** and `SWIGGY_SESSION_SECRET` in `.env.local`. Without access, sign-in fails and the app says so. It never falls back to production: `src/lib/swiggy/config.ts` refuses that address.
+- **Allowed tools:** `ALLOWED_TOOLS` in `src/lib/swiggy/mcp.ts`. MCP mode allows only `get_addresses` and `search_products`. Order and payment tools are blocked in both modes.
+- **Show the MCP connection:** once connected, open `/api/swiggy/instamart/tools` to see the tools the server offers and which ones this app may use.
+- **Tests:** `npm test` uses the mock server and never contacts Swiggy.
 
 ---
 

@@ -285,6 +285,8 @@ function ShopTab({ id }: { id: string }) {
           </div>
           <DemoBadge text="Simulated grocery" />
         </div>
+        <LinkButton href={`/recipes/${id}/instamart`} size="lg" className="mt-3 w-full"><ShoppingBasket className="size-5" /> Shop ingredients on Instamart</LinkButton>
+        <p className="mt-1.5 text-center text-[12px] text-muted">The next page says whether its products are simulated or live from Swiggy. Everything below is demo data.</p>
         <label className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-white p-3.5 ring-1 ring-line">
           <span className="text-[13.5px] font-semibold">I already have oil & masala at home</span>
           <Toggle checked={havePantry} onChange={setHavePantry} label="I already have oil and masala" />
